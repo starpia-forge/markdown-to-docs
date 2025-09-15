@@ -1,11 +1,10 @@
 # Markdown To Docs
 
-A convenient VS Code extension that converts Markdown files to various document formats including CSV and HTML. Streamline your workflow by quickly converting your Markdown documents with just a right-click.
+A convenient VS Code extension that converts Markdown files to HTML format. Streamline your workflow by quickly converting your Markdown documents with just a right-click.
 
 ## Features
 
-### 🔄 **Multiple Format Conversion**
-- **Markdown to CSV**: Convert `.md` files to `.csv` format while preserving table structures and data
+### 🔄 **HTML Conversion**
 - **Markdown to HTML**: Transform `.md` files to `.html` with proper formatting and structure
 
 ### 🎨 **HTML Theming**
@@ -15,22 +14,18 @@ A convenient VS Code extension that converts Markdown files to various document 
 
 ### ⚡ **Right-Click Integration**
 - Quick access through context menu
-- Right-click any Markdown file and select:
-  - `Markdown to CSV` - Instant CSV conversion
-  - `Markdown to HTML` - Generate styled HTML document
+- Right-click any Markdown file and select `Markdown to HTML` to generate styled HTML document
 
 ### 📁 **Smart File Naming**
 - Automatically preserves original filename with new extension
-- `document.md` → `document.csv` or `document.html`
+- `document.md` → `document.html`
 - No manual file naming required
 
 ## How to Use
 
 ### Right-Click Conversion
 1. Right-click on any `.md` file in the VS Code Explorer
-2. Select either:
-   - **"Markdown to CSV"** - Converts tables and structured data to CSV format
-   - **"Markdown to HTML"** - Generates a styled HTML document
+2. Select **"Markdown to HTML"** - Generates a styled HTML document
 
 ### Output Location
 - Converted files are saved in the same directory as the original Markdown file
@@ -46,12 +41,10 @@ A convenient VS Code extension that converts Markdown files to various document 
 This extension contributes the following settings:
 
 * `markdownToDocs.htmlTheme`: Choose the CSS theme for HTML conversion (default, minimal, professional, dark)
-* `markdownToDocs.csvDelimiter`: Set the delimiter for CSV output (comma, semicolon, tab)
 * `markdownToDocs.preserveFormatting`: Preserve Markdown formatting in HTML output (true/false)
 
 ## Known Issues
 
-- Complex nested tables may require manual formatting adjustments in CSV output
 - Large Markdown files (>10MB) may experience slower conversion times
 
 ## Release Notes
@@ -59,7 +52,6 @@ This extension contributes the following settings:
 ### 0.0.1
 
 Initial release of Markdown To Docs extension featuring:
-- Markdown to CSV conversion
 - Markdown to HTML conversion with CSS theming
 - Right-click context menu integration
 - Configurable output settings

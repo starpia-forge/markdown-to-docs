@@ -9,15 +9,43 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onLanguage:markdown"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "markdown-to-docs.helloWorld",
-        "title": "Hello World"
+        "command": "markdown-to-docs.convertToHTML",
+        "title": "Markdown to HTML"
       }
-    ]
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "markdown-to-docs.convertToHTML",
+          "when": "resourceExtname == .md",
+          "group": "2_workspace"
+        }
+      ]
+    },
+    "configuration": {
+      "type": "object",
+      "title": "Markdown To Docs",
+      "properties": {
+        "markdownToDocs.htmlTheme": {
+          "type": "string",
+          "default": "default",
+          "enum": ["default", "minimal", "professional", "dark"],
+          "description": "Choose the CSS theme for HTML conversion"
+        },
+        "markdownToDocs.preserveFormatting": {
+          "type": "boolean",
+          "default": true,
+          "description": "Preserve Markdown formatting in HTML output"
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run package",

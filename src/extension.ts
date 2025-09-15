@@ -1,26 +1,149 @@
-// The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
+import * as path from 'path';
+import { HtmlConverter, HtmlConversionOptions } from './converters/htmlConverter';
+import { HtmlTheme } from './converters/themes';
+import { FileUtils, FileOperationResult } from './utils/fileUtils';
 
-// This method is called when your extension is activated
-// Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
+    console.log('Markdown To Docs extension is now active!');
 
-	// Use the console to output diagnostic information (console.log) and errors (console.error)
-	// This line of code will only be executed once when your extension is activated
-	console.log('Congratulations, your extension "markdown-to-docs" is now active!');
+    // Register HTML conversion command
+    const htmlCommand = vscode.commands.registerCommand('markdown-to-docs.convertToHTML', async (uri?: vscode.Uri) => {
+        await handleConvertToHTML(uri);
+    });
 
-	// The command has been defined in the package.json file
-	// Now provide the implementation of the command with registerCommand
-	// The commandId parameter must match the command field in package.json
-	const disposable = vscode.commands.registerCommand('markdown-to-docs.helloWorld', () => {
-		// The code you place here will be executed every time your command is executed
-		// Display a message box to the user
-		vscode.window.showInformationMessage('Hello World from Markdown To Docs!');
-	});
-
-	context.subscriptions.push(disposable);
+    context.subscriptions.push(htmlCommand);
 }
 
-// This method is called when your extension is deactivated
-export function deactivate() {}
+/**
+ * Handle HTML conversion
+ */
+async function handleConvertToHTML(uri?: vscode.Uri): Promise<void> {
+    try {
+        const filePath = await getTargetFilePath(uri);
+        if (!filePath) {
+            return;
+        }
+
+        // Validate markdown file
+        const validation = await FileUtils.validateMarkdownFile(filePath);
+        if (!validation.valid) {
+            vscode.window.showErrorMessage(`Invalid file: ${validation.message}`);
+            return;
+        }
+
+        // Check file size
+        const shouldContinue = await FileUtils.showFileSizeWarning(filePath);
+        if (!shouldContinue) {
+            return;
+        }
+
+        // Get user preferences
+        const config = vscode.workspace.getConfiguration('markdownToDocs');
+        const theme = config.get<HtmlTheme>('htmlTheme', 'default');
+        const preserveFormatting = config.get<boolean>('preserveFormatting', true);
+
+        // Get document title from filename
+        const fileName = path.basename(filePath, '.md');
+        const title = fileName.charAt(0).toUpperCase() + fileName.slice(1);
+
+        const options: Partial<HtmlConversionOptions> = {
+            theme,
+            preserveFormatting,
+            includeTitle: true,
+            title
+        };
+
+        // Generate output path
+        const outputPath = FileUtils.generateOutputFilename(filePath, 'html');
+
+        // Convert with progress
+        const result = await FileUtils.convertFileWithProgress(
+            filePath,
+            outputPath,
+            (content) => HtmlConverter.convertToHTML(content, options),
+            'Converting Markdown to HTML...'
+        );
+
+        // Show result
+        FileUtils.showConversionResult(result);
+
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error occurred';
+        vscode.window.showErrorMessage(`HTML conversion failed: ${message}`);
+    }
+}
+
+/**
+ * Get target file path for conversion
+ */
+async function getTargetFilePath(uri?: vscode.Uri): Promise<string | null> {
+    let filePath: string;
+
+    if (uri) {
+        // Called from context menu
+        filePath = uri.fsPath;
+    } else {
+        // Called from command palette - get active editor
+        const activeEditor = vscode.window.activeTextEditor;
+        if (!activeEditor) {
+            vscode.window.showErrorMessage('No file is currently open. Please open a Markdown file or use the context menu.');
+            return null;
+        }
+
+        if (activeEditor.document.languageId !== 'markdown') {
+            vscode.window.showWarningMessage('The current file is not a Markdown file. Please select a .md file.');
+            return null;
+        }
+
+        filePath = activeEditor.document.fileName;
+
+        // Save the file if it has unsaved changes
+        if (activeEditor.document.isDirty) {
+            const saved = await activeEditor.document.save();
+            if (!saved) {
+                vscode.window.showErrorMessage('Please save the file before conversion.');
+                return null;
+            }
+        }
+    }
+
+    return filePath;
+}
+
+/**
+ * Show preview of conversion
+ */
+async function showConversionPreview(filePath: string, type: 'csv' | 'html'): Promise<void> {
+    try {
+        const content = await FileUtils.readFile(filePath);
+        const config = vscode.workspace.getConfiguration('markdownToDocs');
+
+        let preview: string;
+        let language: string;
+
+        const theme = config.get<HtmlTheme>('htmlTheme', 'default');
+        const preserveFormatting = config.get<boolean>('preserveFormatting', true);
+        preview = HtmlConverter.previewHTML(content, { theme, preserveFormatting });
+        language = 'html';
+
+        // Create and show preview document
+        const doc = await vscode.workspace.openTextDocument({
+            content: preview,
+            language
+        });
+
+        await vscode.window.showTextDocument(doc, {
+            viewColumn: vscode.ViewColumn.Beside,
+            preview: true
+        });
+
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error occurred';
+        vscode.window.showErrorMessage(`Preview failed: ${message}`);
+    }
+}
+
+export function deactivate() {
+    // Cleanup if necessary
+}
