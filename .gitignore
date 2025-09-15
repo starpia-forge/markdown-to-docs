@@ -1,0 +1,14 @@
+# IDE
+.idea
+
+# AI Features
+.junie
+.claude
+CLAUDE.md
+
+# Project
+out
+dist
+node_modules
+.vscode-test/
+*.vsix
